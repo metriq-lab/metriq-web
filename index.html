@@ -759,7 +759,7 @@ section{padding-block:clamp(44px,5.5vw,76px)}
     </div>
     <div class="sc-stage paused" id="scStage">
       <div class="sc-prog" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
-      <video id="scVid" muted playsinline preload="none" poster="video/v01-reporte-automatico.jpg" aria-label="Video: Reporte automático"></video>
+      <video id="scVid" muted playsinline webkit-playsinline preload="metadata" poster="video/v01-reporte-automatico.jpg" aria-label="Video: Reporte automático"></video>
       <span class="sc-big" aria-hidden="true"></span>
       <button class="sc-nav sc-prev" id="scPrev" type="button" aria-label="Video anterior" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="sc-nav sc-next nudge" id="scNext" type="button" aria-label="Siguiente video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -989,11 +989,11 @@ section{padding-block:clamp(44px,5.5vw,76px)}
     var prev=document.getElementById('scPrev'),next=document.getElementById('scNext'),wantSound=true;
     function sndUI(){snd.setAttribute('aria-pressed',sv.muted?'false':'true');snd.querySelector('span').textContent=sv.muted?'Activar sonido':'Silenciar';}
     // Intenta reproducir con sonido; si el navegador lo bloquea, sigue en silencio y activa el sonido al primer toque.
-    function play(){sv.muted=!wantSound;var p=sv.play();
+    function play(){sv.muted=!(wantSound&&gest);sv.setAttribute('playsinline','');sv.setAttribute('webkit-playsinline','');var p=sv.play();
       if(p&&p.catch)p.catch(function(){if(!sv.muted){sv.muted=true;sndUI();var q=sv.play();if(q&&q.catch)q.catch(function(){st.classList.add('paused');});}else st.classList.add('paused');});
       sndUI();}
-    var lastUnlock=0;
-    function unlock(e){if(e.target&&e.target.closest&&e.target.closest('#scSound'))return;
+    var lastUnlock=0,gest=false;
+    function unlock(e){gest=true;if(e.target&&e.target.closest&&e.target.closest('#scSound'))return;
       if(wantSound&&sv.muted&&sv.getAttribute('src')&&!sv.paused){sv.muted=false;lastUnlock=Date.now();sndUI();
         setTimeout(function(){if(sv.paused){sv.muted=true;sndUI();var q=sv.play();if(q&&q.catch)q.catch(function(){});}},200);}}
     ['touchend','keydown','click'].forEach(function(ev){document.addEventListener(ev,unlock,{capture:true,passive:true});});
@@ -1015,10 +1015,10 @@ section{padding-block:clamp(44px,5.5vw,76px)}
     snd.addEventListener('click',function(e){e.stopPropagation();wantSound=sv.muted;sv.muted=!wantSound;sndUI();if(!sv.getAttribute('src'))go(cur);else if(sv.paused)play();});
     if('IntersectionObserver' in window){
       new IntersectionObserver(function(es){es.forEach(function(en){
-        if(en.isIntersecting){if(!seen){seen=true;if(!reduce)go(cur);}else if(sv.getAttribute('src')&&!reduce)play();}
+        if(en.isIntersecting){if(!seen){seen=true;go(cur);}else if(sv.getAttribute('src'))play();}
         else if(!sv.paused)sv.pause();
-      });},{threshold:.45}).observe(st);
-    }
+      });},{threshold:.35}).observe(st);
+    }else{go(cur);}
   }
 })();
 </script>
